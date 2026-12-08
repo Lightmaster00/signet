@@ -139,7 +139,6 @@ struct SettingsView: View {
     @ObservedObject private var prefs = Prefs.shared
     @State private var launchAtLogin = LoginItem.isEnabled
     @State private var accessibility = Permissions.accessibility
-    @State private var newExcluded = ""
     private let poll = Timer.publish(every: 1.5, on: .main, in: .common).autoconnect()
 
     var body: some View {
