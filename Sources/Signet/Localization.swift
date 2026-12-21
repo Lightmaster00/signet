@@ -50,6 +50,18 @@ enum S {
     static var leaveNote: String { tr("Leave a note", "Laisser une note", "Dejar una nota", "Notiz hinterlassen", "メモを残す") }
     static var pause: String { tr("Pause", "Pause", "Pausar", "Pausieren", "一時停止") }
     static var resume: String { tr("Resume", "Reprendre", "Reanudar", "Fortsetzen", "再開") }
+    static var searchHistory: String { tr("Search the last 7 days…", "Rechercher dans les 7 derniers jours…", "Buscar en los últimos 7 días…", "Letzte 7 Tage durchsuchen …", "過去 7 日間を検索…") }
+    static var searchNothing: String { tr("Nothing found in the last 7 days.", "Rien trouvé dans les 7 derniers jours.", "Nada en los últimos 7 días.", "Nichts in den letzten 7 Tagen gefunden.", "過去 7 日間に見つかりません。") }
+    static func reopen(_ app: String) -> String { tr("Reopen in \(app)", "Rouvrir dans \(app)", "Reabrir en \(app)", "In \(app) wieder öffnen", "\(app) で開き直す") }
+    static var daySummaryMenu: String { tr("Day Summary", "Résumé de la journée", "Resumen del día", "Tagesübersicht", "1 日のまとめ") }
+    static var daySummaryToggle: String { tr("Show it by itself at the end of the day", "L'afficher tout seul en fin de journée", "Mostrarlo solo al final del día", "Am Tagesende von selbst zeigen", "1 日の終わりに自動で表示") }
+    static var daySummaryAt: String { tr("At", "À", "A las", "Um", "時刻") }
+    static func daySummaryTitle(_ day: String) -> String { tr("Day of \(day)", "Journée du \(day)", "Día \(day)", "Tag: \(day)", "\(day) のまとめ") }
+    static func dayTotal(_ d: String) -> String { tr("\(d) of work", "\(d) de travail", "\(d) de trabajo", "\(d) Arbeit", "作業 \(d)") }
+    static var dayNothing: String { tr("Nothing followed today yet.", "Rien de suivi aujourd'hui pour l'instant.", "Nada registrado hoy todavía.", "Heute noch nichts erfasst.", "今日の記録はまだありません。") }
+    static var copySummary: String { tr("Copy as Text", "Copier en texte", "Copiar como texto", "Als Text kopieren", "テキストでコピー") }
+    static var copied: String { tr("Copied", "Copié", "Copiado", "Kopiert", "コピーしました") }
+    static var close: String { tr("Close", "Fermer", "Cerrar", "Schließen", "閉じる") }
     static var todayHeader: String { tr("Today", "Aujourd'hui", "Hoy", "Heute", "今日") }
     static var addTask: String { tr("Add a task…", "Ajouter une tâche…", "Añadir una tarea…", "Aufgabe hinzufügen …", "タスクを追加…") }
     static var welcomeTitle: String { tr("Welcome to Signet", "Bienvenue dans Signet", "Te damos la bienvenida a Signet", "Willkommen bei Signet", "Signet へようこそ") }

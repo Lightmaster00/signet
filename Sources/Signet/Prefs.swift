@@ -19,6 +19,10 @@ final class Prefs: ObservableObject {
     @Published var hotkeysEnabled: Bool { didSet { d.set(hotkeysEnabled, forKey: "hotkeysEnabled") } }
     @Published var autoCheckUpdates: Bool { didSet { d.set(autoCheckUpdates, forKey: "autoCheckUpdates") } }
     @Published var onboarded: Bool { didSet { d.set(onboarded, forKey: "onboarded") } }
+    /// Open the day's summary by itself at the end of the day.
+    @Published var daySummary: Bool { didSet { d.set(daySummary, forKey: "daySummary") } }
+    /// When, in minutes after midnight.
+    @Published var daySummaryMinute: Int { didSet { d.set(daySummaryMinute, forKey: "daySummaryMinute") } }
 
     static let defaultExcluded = [
         "com.1password.1password", "com.agilebits.onepassword7", "com.bitwarden.desktop",
@@ -36,5 +40,7 @@ final class Prefs: ObservableObject {
         hotkeysEnabled = bool("hotkeysEnabled", true)
         autoCheckUpdates = bool("autoCheckUpdates", true)
         onboarded = bool("onboarded", false)
+        daySummary = bool("daySummary", true)
+        daySummaryMinute = d.object(forKey: "daySummaryMinute") as? Int ?? 18 * 60
     }
 }
