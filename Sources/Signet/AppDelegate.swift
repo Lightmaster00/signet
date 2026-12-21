@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var returnPanel: ReturnController!
     private var note: NoteController!
     private var settings: SettingsWindowController!
+    private var summary: SummaryController!
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
     private var hotKeys: [UInt32?] = []
@@ -23,6 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         returnPanel = ReturnController(tracker: tracker, waiting: waiting)
         note = NoteController(tracker: tracker)
         settings = SettingsWindowController()
+        summary = SummaryController(tracker: tracker)
 
         tracker.onReturn = { [weak self] thread, away in
             guard let self, self.prefs.smartReturn, away >= self.prefs.awayMinutes * 60 else { return }
@@ -70,6 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.returnPanel.show(thread, away: nil)
             },
             leaveNote: { [weak self] in self?.popover.performClose(nil); self?.note.show() },
+            daySummary: { [weak self] in self?.popover.performClose(nil); self?.summary.show() },
+            openTraces: { [weak self] traces in self?.popover.performClose(nil); Restorer.restore(traces) },
             settings: { [weak self] in self?.popover.performClose(nil); self?.settings.show() })
         popover.contentViewController = NSHostingController(rootView: view)
         guard let button = statusItem.button else { return }
@@ -152,6 +156,17 @@ struct SettingsView: View {
                 }
                 Toggle(S.followTabs, isOn: $prefs.followBrowserTabs)
                 Toggle(S.showAgents, isOn: $prefs.showAgents)
+            }
+            Section(S.daySummaryMenu) {
+                Toggle(S.daySummaryToggle, isOn: $prefs.daySummary)
+                if prefs.daySummary {
+                    DatePicker(S.daySummaryAt, selection: Binding(
+                        get: { Calendar.current.startOfDay(for: Date()).addingTimeInterval(Double(prefs.daySummaryMinute) * 60) },
+                        set: { d in
+                            let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+                            prefs.daySummaryMinute = (c.hour ?? 18) * 60 + (c.minute ?? 0)
+                        }), displayedComponents: .hourAndMinute)
+                }
             }
             Section(S.shortcutsHeader) {
                 Toggle(S.shortcutsEnable, isOn: $prefs.hotkeysEnabled)

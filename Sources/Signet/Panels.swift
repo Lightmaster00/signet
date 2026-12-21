@@ -287,8 +287,11 @@ struct MenuPanelView: View {
     @ObservedObject var waiting: Waiting
     let showThread: (WorkThread) -> Void
     let leaveNote: () -> Void
+    let daySummary: () -> Void
+    let openTraces: ([Trace]) -> Void
     let settings: () -> Void
     @State private var newTask = ""
+    @State private var query = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -312,9 +315,17 @@ struct MenuPanelView: View {
                 .padding(.top, 4)
             }
 
-            if !tracker.today.isEmpty {
+            TextField(S.searchHistory, text: $query)
+                .textFieldStyle(.roundedBorder)
+            if !query.trimmingCharacters(in: .whitespaces).isEmpty {
+                searchResults
+            } else if !tracker.today.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(S.todayHeader.uppercased()).font(.system(size: 10.5, weight: .bold)).foregroundStyle(.secondary)
+                    HStack {
+                        Text(S.todayHeader.uppercased()).font(.system(size: 10.5, weight: .bold)).foregroundStyle(.secondary)
+                        Spacer()
+                        Button(S.daySummaryMenu) { daySummary() }.buttonStyle(.borderless).font(.caption)
+                    }
                     ForEach(tracker.today.prefix(6)) { thread in
                         Button { showThread(thread) } label: {
                             HStack(spacing: 8) {
@@ -351,5 +362,39 @@ struct MenuPanelView: View {
         }
         .padding(16)
         .frame(width: 360)
+    }
+
+    /// What was found in the last 7 days: the thread, then the matching pages, documents or windows.
+    @ViewBuilder private var searchResults: some View {
+        let hits = HistorySearch.search(tracker.threads + [tracker.current], query: query)
+        if hits.isEmpty {
+            Text(S.searchNothing).font(.callout).foregroundStyle(.secondary)
+        } else {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(hits) { hit in
+                        VStack(alignment: .leading, spacing: 3) {
+                            Button { showThread(hit.thread) } label: {
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(hit.thread.title).fontWeight(.semibold).lineLimit(1)
+                                    Text(hit.thread.start.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            ForEach(hit.traces.prefix(3)) { trace in
+                                Button { openTraces([trace]) } label: {
+                                    Label(trace.label, systemImage: trace.kind == .web ? "globe" : trace.kind == .document ? "doc" : "macwindow")
+                                        .lineLimit(1).font(.callout)
+                                }
+                                .buttonStyle(.borderless)
+                                .help(S.reopen(trace.appName))
+                            }
+                        }
+                    }
+                }
+            }
+            .frame(maxHeight: 260)
+        }
     }
 }
